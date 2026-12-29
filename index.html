@@ -256,9 +256,9 @@ function vr(dt){
     h.g.getWorldPosition(h.pos);const moved=h.pos.clone().sub(h.was);h.was.copy(h.pos);
     if(moved.length()<.5)h.vel.lerp(moved.divideScalar(Math.max(dt,.001)),.5);
     const down=press(0)||press(1),near3=h.pos.distanceTo(P)<1.2;
-    const legKey=h.src.handedness==='left'&&press(5);if(legKey&&!h.s){legMode=!legMode;leg.visible=leg2.visible=legMode;for(const o of hands)o.g.visible=!legMode;if(holder){holder=null;held=false;live=true;v.set(0,0,0)}}h.s=legKey;
+    const legKey=h.src.handedness==='left'&&press(5);if(legKey&&!h.s){legMode=!legMode;leg.visible=leg2.visible=legMode;for(const o of hands){o.g.visible=!legMode;o.low=undefined}if(holder){holder=null;held=false;live=true;v.set(0,0,0)}}h.s=legKey;
     const kicking=legMode,foot=h.src.handedness==='right'?leg:leg2;
-    if(kicking){foot.position.set(h.pos.x,Math.max(.09,h.pos.y<.6?h.pos.y:h.pos.y-.85),h.pos.z);h.g.getWorldQuaternion(foot.quaternion);foot.rotateY(Math.PI);h.cool=(h.cool||0)-dt;
+    if(kicking){h.low=Math.min(h.low??h.pos.y,h.pos.y);foot.position.set(h.pos.x,.09+h.pos.y-h.low,h.pos.z);h.g.getWorldQuaternion(foot.quaternion);foot.rotateY(Math.PI);h.cool=(h.cool||0)-dt;
       const s=h.vel.length();if(!who&&!held&&h.cool<=0&&s>.3&&foot.position.distanceTo(P)<.35){shoot(h.vel,1.3+Math.min(s,6)*.7);h.cool=.35}}
     if(!kicking&&down&&!h.down&&near3){if(who==='opp'){who=null;stun=1.5}if(!who){held=true;live=false;inside=false;move1=null;holder=h}}
     if(!down&&holder===h){const fast=h.vel.length()>2.5;shoot(h.vel,fast?3.5:1)}
