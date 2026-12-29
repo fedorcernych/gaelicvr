@@ -230,11 +230,11 @@ const hands=[0,1].map(i=>{const g=ren.xr.getControllerGrip(i),h={g,src:null,down
   add(ball(.07),glove,0,0,0,g);rig.add(g);const c=ren.xr.getController(i);c.addEventListener('connected',e=>h.src=e.data);c.addEventListener('disconnected',()=>h.src=null);rig.add(c);return h});
 const board=document.createElement('canvas');board.width=1024;board.height=128;
 const boardTex=new T.CanvasTexture(board),screen=new T.Mesh(new T.PlaneGeometry(10,1.25),new T.MeshBasicMaterial({map:boardTex}));screen.position.set(0,6.5,-10);scene.add(screen);let shown='';
-const enter=document.createElement('button');enter.textContent='Enter VR';document.getElementById('kits').prepend(enter);
+const enter=document.createElement('button');enter.textContent='ENTER VR';enter.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;font-size:32px;padding:24px 40px;background:#f2c230';document.body.append(enter);
 enter.onclick=async()=>{
   try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
-    rig.add(cam);player.visible=false;await ren.xr.setSession(s);
-    s.addEventListener('end',()=>{rig.remove(cam);rig.position.set(0,0,0);rig.rotation.y=0;player.visible=true;holder=null;size()});
+    rig.add(cam);player.visible=false;enter.hidden=true;await ren.xr.setSession(s);
+    s.addEventListener('end',()=>{rig.remove(cam);rig.position.set(0,0,0);rig.rotation.y=0;player.visible=true;enter.hidden=false;holder=null;size()});
   }catch(e){banner.textContent='VR is not available here. Open the file from a web address in your headset browser.'}
 };
 let holder=null,turned=false;const head=new T.Vector3();
