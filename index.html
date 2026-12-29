@@ -65,16 +65,16 @@ q.fillStyle='#f2c230';q.beginPath();q.arc(64,46,13,0,7);q.fill();
 const badge=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true});
 for(const s of[-1,1]){const b=add(new T.CircleGeometry(.065,32),badge,0,0,s*(R+.012),gball);if(s<0)b.rotation.y=Math.PI}
 const white=mat(0xffffff);
-for(const x of[-1.6,1.6])add(cyl(.06,.06,5),white,x,2.5,-8,scene);
-add(box(3.2,.1,.1),white,0,1.6,-8,scene);
+for(const x of[-3.2,3.2])add(cyl(.08,.08,8),white,x,4,-8,scene);
+add(box(6.4,.14,.14),white,0,2.5,-8,scene);
 const NX=21,NY=11,N=NX*NY,dz=new Float32Array(N),vz=new Float32Array(N),pts=[],pairs=[];
-const px=i=>-1.6+3.2*(i%NX)/(NX-1),py=i=>1.6*Math.floor(i/NX)/(NY-1);
+const px=i=>-3.2+6.4*(i%NX)/(NX-1),py=i=>2.5*Math.floor(i/NX)/(NY-1);
 for(let i=0;i<N;i++){if(i%NX<NX-1)pairs.push(i,i+1);if(i<N-NX)pairs.push(i,i+NX)}
 const lines=a=>{const o=new T.LineSegments(new T.BufferGeometry().setFromPoints(a),new T.LineBasicMaterial({color:0x56646c}));scene.add(o);return o};
 const net=lines(pairs.map(i=>new T.Vector3(px(i),py(i),-9)));net.frustumCulled=false;
 const V=(x,y,z)=>new T.Vector3(x,y,z),frame=[];
-for(let x=-1.6;x<=1.61;x+=.16)frame.push(V(x,1.6,-8),V(x,1.6,-9));
-for(const x of[-1.6,1.6]){for(let y=0;y<=1.61;y+=.16)frame.push(V(x,y,-8),V(x,y,-9));for(let z=-9;z<=-8;z+=.2)frame.push(V(x,0,z),V(x,1.6,z))}
+for(let x=-3.2;x<=3.21;x+=.32)frame.push(V(x,2.5,-8),V(x,2.5,-9));
+for(const x of[-3.2,3.2]){for(let y=0;y<=2.51;y+=.25)frame.push(V(x,y,-8),V(x,y,-9));for(let z=-9;z<=-8;z+=.2)frame.push(V(x,0,z),V(x,2.5,z))}
 lines(frame);
 function wobble(h){
   for(let i=0;i<N;i++){const x=i%NX,y=Math.floor(i/NX);if(!x||x===NX-1||!y||y===NY-1)continue;
@@ -86,15 +86,15 @@ function spawn(){v.set(0,0,0);live=false;inside=false;P.set(player.position.x-.1
 function kick(high){
   if(who)return;
   if(live||held||Math.hypot(P.x-player.position.x,P.z-player.position.z)>.8)spawn();live=true;hit=false;done=false;swing=0;move1=null;
-  const k=Math.sqrt(Math.max(1,(P.z+8)/8.4)),s=(high?10:13)*k;v.set(Math.sin(angle)*s,(high?7:3.5)*k,Math.cos(angle)*s);
+  const k=Math.sqrt(Math.max(1,(P.z+8)/8.4)),s=(high?10:13)*k;v.set(Math.sin(angle)*s,(high?8:3.5)*k,Math.cos(angle)*s);
 }
 function step(h){
   wobble(h);if(!live)return;
   v.y-=9.8*h;const oz=P.z;P.addScaledVector(v,h);
-  if(oz>-8&&P.z<=-8)inside=Math.abs(P.x)<1.6&&P.y<1.6;
-  if(live&&!done&&oz>-8&&P.z<=-8&&Math.abs(P.x)<1.6){done=true;score(P.y<1.6)}
+  if(oz>-8&&P.z<=-8)inside=Math.abs(P.x)<3.2&&P.y<2.5;
+  if(live&&!done&&oz>-8&&P.z<=-8&&Math.abs(P.x)<3.2){done=true;score(P.y<2.5)}
   if(P.z>-8)inside=false;
-  if(inside){if(Math.abs(P.x)>1.6-R){P.x=Math.sign(P.x)*(1.6-R);v.x*=-.2}if(P.y>1.6-R){P.y=1.6-R;v.y=Math.min(v.y,0)}}
+  if(inside){if(Math.abs(P.x)>3.2-R){P.x=Math.sign(P.x)*(3.2-R);v.x*=-.2}if(P.y>2.5-R){P.y=2.5-R;v.y=Math.min(v.y,0)}}
   if(P.y<R){P.y=R;v.y=Math.abs(v.y)*.55;v.x*=.97;v.z*=.97}
   if(inside&&P.z<-9.03){P.z=-9.03;v.z=Math.abs(v.z)*.15;v.x*=.5}
   if(inside&&P.z<-8.5){
@@ -171,13 +171,24 @@ let theirs=0;const tally=()=>'You '+goals+'-'+String(points).padStart(2,'0')+'  
 banner.textContent=tally();
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()});
 function score(isGoal){
-  isGoal?goals++:points++;cheer=3.5;banner.textContent=(isGoal?'GOAL! ':'POINT! ')+tally();
+  isGoal?goals++:points++;cheer=8;banner.textContent=(isGoal?'GOAL! ':'POINT! ')+tally();
   if(!audio)return;
   const buf=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<d.length;i++){const t=i/audio.sampleRate;d[i]=(Math.random()*2-1)*Math.min(t*4,1)*(1-t/3)*.35}
   const src=audio.createBufferSource(),f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.6;src.buffer=buf;src.connect(f).connect(audio.destination);src.start();
+  const now=audio.currentTime;
+  [0,.5,1,1.25,1.5,2.5,3,3.5,3.75,4,5,5.5,6,6.25,6.5].forEach((beat,i)=>{const at=now+1+beat,g=audio.createGain(),lp=audio.createBiquadFilter();
+    lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.09,at+.04);g.gain.exponentialRampToValueAtTime(.001,at+.4);lp.connect(g).connect(audio.destination);
+    for(const d of[-9,-4,0,5,11]){const o=audio.createOscillator();o.type='sawtooth';o.frequency.value=[196,196,247,247,220][i%5];o.detune.value=d*3;o.connect(lp);o.start(at);o.stop(at+.42)}});
 }
-function party(dt){if(cheer<=0)return;time+=dt;cheer-=dt;pose(time,cheer>0);if(cheer<=0)banner.textContent=tally()}
+const spots2=[];for(const x of[-23,23])for(const z of[-6,6,18,28])spots2.push([x,2,z]);for(const x of[-12,-4,4,12])spots2.push([x,2,-15.5]);
+const NP=spots2.length*50,fp=new Float32Array(NP*3),fc=new Float32Array(NP*3),fg=new T.BufferGeometry();
+for(let i=0;i<NP;i++){tint.set([0xff3b1f,0x22d65a,0xffc21a][Math.floor(i/50)%3]);fc.set([tint.r,tint.g,tint.b],i*3)}
+fg.setAttribute('position',new T.BufferAttribute(fp,3));fg.setAttribute('color',new T.BufferAttribute(fc,3));
+const flares=new T.Points(fg,new T.PointsMaterial({size:.7,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}));flares.visible=false;flares.frustumCulled=false;scene.add(flares);
+function burn(time){for(let i=0;i<NP;i++){const s=spots2[Math.floor(i/50)],age=(time*.7+(i%50)/50)%1,w=age*1.4;
+  fp.set([s[0]+Math.sin(i*7.3+time*2)*w,s[1]+age*5,s[2]+Math.cos(i*3.1+time*2)*w],i*3)}fg.attributes.position.needsUpdate=true}
+function party(dt){flares.visible=cheer>0;if(cheer>0)burn(time);if(cheer<=0)return;time+=dt;cheer-=dt;pose(time,cheer>0);if(cheer<=0)banner.textContent=tally()}
 pose(0,false);
 let who=null,flight=null,hold=0,tackle=0,stun=0,loose=0;
 const keep=player.userData;player.userData={};
@@ -188,13 +199,13 @@ const foeKit=mat(0xe8631c);for(const f of foes)f.traverse(o=>{if(o.material===je
 const spots=[[0,-7.3],[-15,-1],[0,-1],[15,-1],[-17,7],[0,7],[17,7],[-7,12],[7,12],[-15,17],[15,17],[-5,22],[5,22]];
 foes.forEach((f,i)=>f.position.set(spots[i][0],0,spots[i][1]));mates.forEach((m,i)=>m.position.set(spots[i+1][0]+1,0,spots[i+1][1]+1.2));
 const keeper=foes[0];foe=foes[2];
-for(const x of[-1.6,1.6])add(cyl(.06,.06,5),white,x,2.5,28,scene);add(box(3.2,.1,.1),white,0,1.6,28,scene);
+for(const x of[-3.2,3.2])add(cyl(.08,.08,8),white,x,4,28,scene);add(box(6.4,.14,.14),white,0,2.5,28,scene);
 function squad(dt){
   const me=player.position;
   if(who!=='opp')foe=foes.slice(1).reduce((a,b)=>near(b,P)<near(a,P)?b:a);
   if(who!=='mate'&&who!=='pass'){const c=mates.filter(m=>near(m,me)<8&&near(m,me)>1.5);mate=(c.length?c:mates).reduce((a,b)=>b.position.z<a.position.z?b:a);if(tag.parent!==mate)mate.add(tag)}
   [mates,foes].forEach((list,t)=>list.forEach((o,i)=>{if(o===mate||o===foe||o===keeper)return;const s=spots[t?i:i+1];run(o,s[0]+P.x*.2+(t?0:1),s[1]+P.z*.3+(t?0:1.2),1.6,dt)}));
-  run(keeper,Math.max(-1.3,Math.min(1.3,P.x)),-7.3,1.8,dt);
+  run(keeper,Math.max(-2.4,Math.min(2.4,P.x)),-7.3,1.8,dt);
   if(live&&loose>.2&&P.y<1.6&&v.z<0&&near(keeper,P)<.45){v.z*=-.4;v.x*=.5}
 }
 mate.position.set(3,0,-2);foe.position.set(0,0,-5);
@@ -215,7 +226,7 @@ function team(dt){
   if(who==='opp'){run(foe,0,29,1.9,dt);carry(foe);if(f.z>27){theirs++;banner.textContent='Their point. '+tally();spawn();stun=2}}
   else if(stun<=0)run(foe,P.x,Math.max(-7,P.z),2.2,dt);
   if(who==='mate'){carry(mate);mate.rotation.y=Math.atan2(-m.x,-8-m.z);hold+=dt;
-    if(hold>3){who=null;const t=.85*Math.sqrt(Math.max(1,(m.z+8)/8));v.set(-m.x/t,(2.6-R+4.9*t*t)/t,(-8-m.z)/t);P.set(m.x,R,m.z);live=true;done=false;hit=false;inside=false;loose=0}}
+    if(hold>3){who=null;const t=.85*Math.sqrt(Math.max(1,(m.z+8)/8));v.set(-m.x/t,(3.8-R+4.9*t*t)/t,(-8-m.z)/t);P.set(m.x,R,m.z);live=true;done=false;hit=false;inside=false;loose=0}}
   if(who==='pass'){flight.t+=dt/.5;const e=flight.to.position,u=Math.min(flight.t,1);
     P.set(flight.from.x+(e.x-flight.from.x)*u,.95+Math.sin(u*Math.PI)*.8,flight.from.z+(e.z-flight.from.z)*u);
     if(stun<=0&&u>.2&&u<.8&&near(f,P)<.5){who='opp';flight=null}
@@ -229,7 +240,7 @@ const rig=new T.Group();scene.add(rig);
 const hands=[0,1].map(i=>{const g=ren.xr.getControllerGrip(i),h={g,src:null,down:false,a:false,b:false,was:new T.Vector3(),vel:new T.Vector3(),pos:new T.Vector3()};
   add(ball(.07),glove,0,0,0,g);rig.add(g);const c=ren.xr.getController(i);c.addEventListener('connected',e=>h.src=e.data);c.addEventListener('disconnected',()=>h.src=null);rig.add(c);return h});
 const board=document.createElement('canvas');board.width=1024;board.height=128;
-const boardTex=new T.CanvasTexture(board),screen=new T.Mesh(new T.PlaneGeometry(10,1.25),new T.MeshBasicMaterial({map:boardTex}));screen.position.set(0,6.5,-10);scene.add(screen);let shown='';
+const boardTex=new T.CanvasTexture(board),screen=new T.Mesh(new T.PlaneGeometry(10,1.25),new T.MeshBasicMaterial({map:boardTex}));screen.position.set(0,9.5,-10);scene.add(screen);let shown='';
 const enter=document.createElement('button');enter.textContent='ENTER VR';enter.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;font-size:32px;padding:24px 40px;background:#f2c230';document.body.append(enter);
 enter.onclick=async()=>{
   try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
@@ -258,7 +269,7 @@ function vr(dt){
     const down=press(0)||press(1),near3=h.pos.distanceTo(P)<1.2;
     const legKey=h.src.handedness==='left'&&press(5);if(legKey&&!h.s){legMode=!legMode;leg.visible=leg2.visible=legMode;for(const o of hands){o.g.visible=!legMode;o.low=undefined}if(holder){holder=null;held=false;live=true;v.set(0,0,0)}}h.s=legKey;
     const kicking=legMode,foot=h.src.handedness==='right'?leg:leg2;
-    if(kicking){h.low=Math.min(h.low??h.pos.y,h.pos.y);foot.position.set(h.pos.x,.09+h.pos.y-h.low,h.pos.z);h.g.getWorldQuaternion(foot.quaternion);foot.rotateY(Math.PI);h.cool=(h.cool||0)-dt;
+    if(kicking){foot.position.copy(h.pos);h.g.getWorldQuaternion(foot.quaternion);foot.rotateY(Math.PI);h.cool=(h.cool||0)-dt;
       const s=h.vel.length();if(!who&&!held&&h.cool<=0&&s>.3&&foot.position.distanceTo(P)<.35){shoot(h.vel,1.3+Math.min(s,6)*.7);h.cool=.35}}
     if(!kicking&&down&&!h.down&&near3){if(who==='opp'){who=null;stun=1.5}if(!who){held=true;live=false;inside=false;move1=null;holder=h}}
     if(!down&&holder===h){const fast=h.vel.length()>2.5;shoot(h.vel,fast?3.5:1)}
